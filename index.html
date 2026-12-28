@@ -1,1 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KYVORA | Imagine Beyond</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fafafa;--card:#fff;--ink:#0a0a0a;--soft:#595959;--line:#dedede}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--ink);font:300 1rem/1.7 Sora,system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:18px 6vw;background:var(--bg);border-bottom:1px solid var(--line)}
+nav b{font-weight:600;letter-spacing:.2em}
+nav div{display:flex;flex-wrap:wrap;gap:6px 22px}
+nav a{color:var(--soft);transition:color .3s}
+nav a:hover{color:var(--ink)}
+section{max-width:1100px;margin:auto;padding:90px 24px}
+h1{font-size:clamp(2.6rem,7vw,5rem);font-weight:300;line-height:1.08;letter-spacing:-.03em}
+h2{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:400;margin-bottom:28px}
+h3{font-weight:600;font-size:1.05rem}
+p{color:var(--soft);max-width:55ch}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:40px;align-items:center}
+.hero p{margin:20px 0}
+.panel{background:var(--card);border-radius:28px;padding:20px;box-shadow:0 30px 60px -35px #0006}
+canvas{display:block;width:100%;aspect-ratio:1;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+form{display:flex;gap:10px}
+input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:11px 18px}
+button{font:inherit;font-weight:400;cursor:pointer;background:var(--ink);color:var(--card);border:0;border-radius:99px;padding:11px 22px;transition:transform .25s,opacity .25s}
+button:hover{transform:translateY(-2px);opacity:.88}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.list div{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 40px;padding:26px 0;border-top:1px solid var(--line);transition:padding .35s}
+.list div:hover{padding-left:14px}
+#log{height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+#log p{background:var(--bg);color:var(--ink);padding:10px 16px;border-radius:18px;align-self:flex-start;animation:in .4s ease}
+#log p.me{align-self:flex-end;background:var(--ink);color:var(--card)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.stack{flex-direction:column}
+.stack input{flex:none}
+#ideas{list-style:none}
+#ideas li{display:flex;justify-content:space-between;align-items:start;gap:14px;padding:18px 0 0;overflow-wrap:anywhere;animation:in .4s ease}
+#ideas li>div{min-width:0}
+details{border-top:1px solid var(--line);padding:20px 0}
+summary{cursor:pointer;font-weight:600}
+details p{margin-top:10px;animation:in .4s ease}
+code{overflow-wrap:anywhere}
+#note{margin-top:8px;font-size:.85rem}
+footer{border-top:1px solid var(--line);padding:30px 6vw;color:var(--soft);font-size:.85rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+nav a[aria-current]{color:var(--ink);font-weight:600}
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+.list h3 a{text-decoration:underline;text-underline-offset:4px}
 
+h1,h2{font-weight:600}
+.panel{border:1px solid var(--line);box-shadow:0 30px 60px -40px #000a}
+nav a{background:linear-gradient(currentColor,currentColor) left bottom/0 2px no-repeat;transition:background-size .4s,color .3s}
+nav a:hover,nav a[aria-current]{background-size:100% 2px}
+h1 span{display:inline-block;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+h1 span:nth-child(2){animation-delay:.15s}h1 span:nth-child(3){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(.6em) rotate(4deg);filter:blur(8px)}}
+.home{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:40px;align-items:center}
+.orbit{position:relative;width:min(100%,360px);aspect-ratio:1;margin:auto;perspective:900px;transform-style:preserve-3d}
+.orbit i{position:absolute;inset:8%;border:2px solid var(--ink);border-radius:50%;animation:spin 12s linear infinite}
+.orbit i:nth-child(2){animation-duration:9s;animation-direction:reverse;border-color:#777}
+.orbit i:nth-child(3){animation-duration:15s;animation-delay:-5s;border-color:#bbb}
+@keyframes spin{from{transform:rotate3d(1,1,0,0)}to{transform:rotate3d(1,1,.4,360deg)}}
+.mono{width:120px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:#fff;font-size:2.2rem;margin-bottom:20px}
+textarea{font:inherit;border:1px solid var(--line);border-radius:18px;padding:12px 18px;background:var(--bg);resize:vertical;min-height:120px}
+.btn{display:inline-block;border:1px solid var(--ink);border-radius:99px;padding:10px 22px;margin-top:14px}
+[hidden]{display:none!important}
+main{animation:in .5s ease}
+</style>
+</head>
+<body>
+<nav><a href="#/home"><b>KYVORA</b></a><div><a href="#/home">Home</a><a href="#/create">Create</a><a href="#/kiv">KIV AI</a><a href="#/lab">Idea Lab</a><a href="#/learn">Learn</a><a href="#/founder">Founder</a></div></nav>
+
+<main data-page="home" hidden>
+<section class="home">
+  <div>
+    <h1><span>Imagine.</span> <span>Create.</span> <span>Go beyond.</span></h1>
+    <p style="margin-top:20px">Make 3D shapes, save your ideas and learn something new.</p>
+    <a class="btn" href="#/create">Start creating</a>
+  </div>
+  <div class="orbit" aria-hidden="true"><i></i><i></i><i></i></div>
+</section>
+
+<section class="list" id="features">
+  <h2>Explore KYVORA</h2>
+  <div><h3><a href="#/kiv">KIV Artificial Intelligence</a></h3><p>Your digital assistant for ideas, questions and creativity.</p></div>
+  <div><h3><a href="#/create">KYVORA Create</a></h3><p>Explore and create interactive 3D concepts.</p></div>
+  <div><h3><a href="#/lab">Idea Lab</a></h3><p>Develop new inventions and technology concepts, then save them in the Idea Lab.</p></div>
+  <div><h3><a href="#/learn">Learning Hub</a></h3><p>Explore science, technology and programming with short lessons.</p></div>
+</section>
+</main>
+
+<main data-page="create" hidden>
+<section class="hero" id="create">
+  <div>
+    <h1>Create in 3D</h1>
+    <p>Type a shape and watch it appear in 3D. Drag it to spin it around.</p>
+    <p>Try cube, sphere, pyramid, cone, cylinder or donut.</p>
+  </div>
+  <div class="panel">
+    <canvas id="c" aria-label="Rotating 3D shape"></canvas>
+    <form id="make"><input id="shape" placeholder="Enter a shape" aria-label="Shape"><button>Create model</button></form>
+    <p id="note" aria-live="polite">Showing a donut.</p>
+    <p><button type="button" id="stl">Download STL file</button></p>
+  </div>
+</section>
+</main>
+
+<main data-page="kiv" hidden>
+<section id="kiv">
+  <h2>Meet KIV AI</h2>
+  <div class="panel">
+    <div id="log" aria-live="polite"><p>Hello! I’m KIV, the KYVORA assistant prototype. What would you like to explore today?</p></div>
+    <form id="chat"><input id="msg" placeholder="Ask KIV something" aria-label="Message"><button>Send message</button></form>
+  </div>
+  <p id="demo" style="margin-top:14px">KIV currently gives demo responses. Real AI needs a secure backend.</p>
+</section>
+</main>
+
+<main data-page="lab" hidden>
+<section id="lab">
+  <h2>Idea Lab</h2>
+  <div class="panel">
+    <form id="idea" class="stack">
+      <input id="title" placeholder="Name your idea" aria-label="Idea name" required maxlength="80">
+      <input id="problem" placeholder="What problem does it solve?" aria-label="Problem" required maxlength="200">
+      <input id="how" placeholder="How would it work?" aria-label="How it works" maxlength="300">
+      <button>Save idea</button>
+    </form>
+    <ul id="ideas"></ul>
+  </div>
+  <p style="margin-top:14px" id="saved">Ideas are saved only in this browser.</p>
+</section>
+</main>
+
+<main data-page="learn" hidden>
+<section id="learn">
+  <h2>Learning Hub</h2>
+  <details><summary>Science: how to test an idea</summary><p>Make a prediction, change one thing, measure the result and compare it with your prediction.</p></details>
+  <details><summary>Technology: how a website reaches you</summary><p>Your browser asks a server for files, then turns the HTML, CSS and JavaScript into the page you see.</p></details>
+  <details><summary>Programming: your first JavaScript</summary><p>A variable stores a value and a function does a job. Try <code>const name = "KYVORA"; alert("Hello " + name);</code></p></details>
+  <details><summary>3D: what models are made of</summary><p>Most 3D models are built from many small triangles. More triangles make curves look smoother.</p></details>
+</section>
+</main>
+
+<main data-page="founder" hidden>
+<section>
+  <div class="mono" aria-hidden="true">KH</div>
+  <h1>Keith Hinkel</h1>
+  <p>Founder and CEO of KYVORA</p>
+  <p style="margin-top:20px">KYVORA is a technology vision focused on helping people achieve things they once thought impossible.</p>
+</section>
+
+<section id="contact">
+  <h2>Contact us</h2>
+  <div class="panel">
+    <form id="contactform" class="stack">
+      <input id="name" placeholder="Your name" aria-label="Your name" required maxlength="80">
+      <input id="from" type="email" placeholder="Your email" aria-label="Your email" required maxlength="120">
+      <textarea id="text" placeholder="Your message" aria-label="Your message" required maxlength="2000"></textarea>
+      <button>Send message</button>
+    </form>
+    <p id="status" aria-live="polite"></p>
+  </div>
+  <p style="margin-top:14px">Email: <a href="mailto:keithhinkel33@gmail.com">keithhinkel33@gmail.com</a></p>
+  <a class="btn" id="wa" hidden target="_blank" rel="noopener">Chat on WhatsApp</a>
+</section>
+</main>
+
+<main data-page="admin" hidden>
+<section>
+  <h2>Admin dashboard</h2>
+  <p id="astatus" aria-live="polite">Loading…</p>
+  <button id="in" hidden>Sign in with Google</button>
+  <button id="out" hidden>Sign out</button>
+  <div id="list"></div>
+</section>
+</main>
+
+<footer>© 2026 KYVORA. Imagine Beyond. Founded by Keith Hinkel.</footer>
+<script type="module">
+// 1. Paste your Firebase web app settings between the braces.
+const firebaseConfig = { apiKey: "", authDomain: "", projectId: "", appId: "" };
+const ADMIN_EMAIL = "keithhinkel33@gmail.com";
+// 2. Optional: your WhatsApp number with country code, digits only.
+const WHATSAPP = "";
+const CDN = "https://www.gstatic.com/firebasejs/10.12.2/";
+
+function route(){
+  let page=location.hash.slice(2)||'home';
+  if(!document.querySelector(`main[data-page="${page}"]`)) page='home';
+  document.querySelectorAll('main').forEach(m=>m.hidden=m.dataset.page!==page);
+  document.querySelectorAll('nav div a').forEach(a=>a.getAttribute('href')==='#/'+page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  scrollTo({top:0,behavior:'instant'});
+}
+addEventListener('hashchange',route); route();
+{
+const $=id=>document.getElementById(id), c=$('c'), g=c.getContext('2d'), T=Math.PI*2;
+const arc=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
+// Each shape is an outline [radius, height] spun around the vertical axis
+const shapes={
+  cube:[4,[[0,-.75],[1.06,-.75],[1.06,.75],[0,.75]]],
+  pyramid:[4,[[0,-.7],[1.2,-.7],[0,1]]],
+  cone:[40,[[0,-.8],[1,-.8],[0,1]]],
+  cylinder:[40,[[0,-.9],[.8,-.9],[.8,.9],[0,.9]]],
+  sphere:[32,arc(18,t=>[1.15*Math.sin(t*Math.PI),-1.15*Math.cos(t*Math.PI)])],
+  donut:[40,arc(18,t=>[.85+.4*Math.cos(t*T),.4*Math.sin(t*T)])]
+};
+let name='donut', yaw=.5, pitch=.6, speed=.006, drag=null;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function draw(){
+  const size=c.clientWidth, d=devicePixelRatio||1;
+  if(c.width!==Math.round(size*d)) c.width=c.height=Math.round(size*d);
+  g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,size,size);
+  const [n,line]=shapes[name], faces=[];
+  const point=(i,[r,y])=>{
+    const a=i/n*T+T/8+yaw, x=r*Math.cos(a), z=r*Math.sin(a);
+    return [x, y*Math.cos(pitch)-z*Math.sin(pitch), y*Math.sin(pitch)+z*Math.cos(pitch)];
+  };
+  for(let i=0;i<n;i++) for(let j=0;j<line.length-1;j++){
+    const q=[point(i,line[j]),point(i+1,line[j]),point(i+1,line[j+1]),point(i,line[j+1])];
+    const u=q[3].map((v,k)=>v-q[1][k]), w=q[2].map((v,k)=>v-q[0][k]);
+    const m=[u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]];
+    const len=Math.hypot(...m)||1;
+    if(m[2]<=0) continue;
+    const light=Math.max(0,(-.4*m[0]+.6*m[1]+.7*m[2])/len);
+    faces.push({q,z:q.reduce((s,p)=>s+p[2],0),tone:35+light*52});
+  }
+  faces.sort((a,b)=>a.z-b.z).forEach(f=>{
+    g.beginPath();
+    f.q.forEach(p=>{const s=size*.3*5/(5-p[2]); g.lineTo(size/2+p[0]*s,size/2-p[1]*s)});
+    g.closePath();
+    g.fillStyle=g.strokeStyle=`hsl(215 6% ${f.tone}%)`;
+    g.fill(); g.stroke();
+  });
+}
+(function loop(){ if(!drag&&!still) yaw+=speed; speed+=(.006-speed)*.03; draw(); requestAnimationFrame(loop) })();
+
+c.onpointerdown=e=>{drag=e; c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{ if(!drag) return;
+  speed=(drag.clientX-e.clientX)*.01; yaw+=speed;
+  pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag.clientY)*.01)); drag=e };
+c.onpointerup=c.onpointercancel=()=>drag=null;
+
+$('make').onsubmit=e=>{e.preventDefault();
+  const text=$('shape').value.toLowerCase();
+  const found=Object.keys(shapes).find(k=>text.includes(k));
+  if(found){name=found; speed=.15; $('note').textContent=`Showing a ${found}.`}
+  else $('note').textContent='Try cube, sphere, pyramid, cone, cylinder or donut.';
+};
+
+// STL export of the current shape
+$('stl').onclick=()=>{
+  const [n,line]=shapes[name];
+  const P=(i,[r,y])=>{const a=i/n*T+T/8; return [20*r*Math.cos(a),-20*r*Math.sin(a),20*y]};
+  let out='solid kyvora\n';
+  for(let i=0;i<n;i++) for(let j=0;j<line.length-1;j++){
+    const A=P(i,line[j]),B=P(i+1,line[j]),C=P(i+1,line[j+1]),D=P(i,line[j+1]);
+    for(const t of [[A,D,C],[A,C,B]]){
+      const u=t[1].map((v,k)=>v-t[0][k]), w=t[2].map((v,k)=>v-t[0][k]);
+      const m=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]], len=Math.hypot(...m);
+      if(len<1e-6) continue;
+      out+=`facet normal ${m.map(v=>v/len).join(' ')}\nouter loop\n${t.map(v=>'vertex '+v.join(' ')).join('\n')}\nendloop\nendfacet\n`;
+    }
+  }
+  const url=URL.createObjectURL(new Blob([out+'endsolid kyvora\n'],{type:'model/stl'}));
+  const a=document.createElement('a'); a.href=url; a.download=`kyvora-${name}.stl`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+}
+{
+const $=id=>document.getElementById(id);
+function say(text,cls=''){
+  const p=document.createElement('p'); p.textContent=text; p.className=cls;
+  $('log').append(p); $('log').scrollTop=$('log').scrollHeight;
+}
+$('chat').onsubmit=e=>{e.preventDefault();
+  const text=$('msg').value.trim(); if(!text) return;
+  say(text,'me'); $('msg').value='';
+  const t=text.toLowerCase();
+  const reply=/\b(hi|hello|hey)\b/.test(t)?'Hello! What are you working on?'
+    :/3d|shape|model/.test(t)?'Open the Create page and type a shape.'
+    :/idea|invent/.test(t)?'Open the Idea Lab page, name the problem you want to solve and save it.'
+    :'I’m a demo for now, so I can’t answer that yet. Ask me about 3D shapes or ideas.';
+  setTimeout(()=>say(reply),500);
+};
+
+}
+{
+const $=id=>document.getElementById(id);
+// Idea Lab
+let ideas=[], canStore=true;
+try{ideas=JSON.parse(localStorage.getItem('kyvora-ideas'))||[]}catch{canStore=false}
+function show(){
+  $('ideas').replaceChildren(...ideas.map((x,i)=>{
+    const li=document.createElement('li'), box=document.createElement('div');
+    [['h3',x.title],['p',x.problem],['p',x.how]].forEach(([tag,text])=>{
+      const el=document.createElement(tag); el.textContent=text; box.append(el);
+    });
+    const b=document.createElement('button'); b.textContent='Delete';
+    b.onclick=()=>{ideas.splice(i,1); keep()};
+    li.append(box,b); return li;
+  }));
+}
+function keep(){
+  try{localStorage.setItem('kyvora-ideas',JSON.stringify(ideas))}catch{canStore=false}
+  if(!canStore) $('saved').textContent='This browser can’t save ideas, so they will clear when you leave.';
+  show();
+}
+$('idea').onsubmit=e=>{e.preventDefault();
+  ideas.unshift({title:$('title').value,problem:$('problem').value,how:$('how').value});
+  e.target.reset(); keep();
+};
+show();
+
+}
+{
+const $ = id => document.getElementById(id);
+if (WHATSAPP) { $('wa').href = 'https://wa.me/' + WHATSAPP; $('wa').hidden = false; }
+
+$('contactform').onsubmit = async e => {
+  e.preventDefault();
+  const data = { name: $('name').value, email: $('from').value, text: $('text').value };
+  if (!firebaseConfig.apiKey) {
+    location.href = `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent('KYVORA message from ' + data.name)}&body=${encodeURIComponent(data.text + '\n\n' + data.email)}`;
+    $('status').textContent = 'Press send in your email app to finish.';
+    return;
+  }
+  try {
+    const {initializeApp} = await import(CDN + 'firebase-app.js');
+    const db = await import(CDN + 'firebase-firestore.js');
+    await db.addDoc(db.collection(db.getFirestore(initializeApp(firebaseConfig)), 'messages'), { ...data, at: db.serverTimestamp() });
+    e.target.reset();
+    $('status').textContent = 'Message sent.';
+  } catch {
+    $('status').textContent = 'The message was not sent. Please email us instead.';
+  }
+};
+}
+{
+const $ = id => document.getElementById(id);
+const say = t => $('astatus').textContent = t;
+
+async function start() {
+  if (!firebaseConfig.apiKey) return say('Setup needed: add your Firebase settings to config.js.');
+  const {initializeApp} = await import(CDN + 'firebase-app.js');
+  const A = await import(CDN + 'firebase-auth.js');
+  const F = await import(CDN + 'firebase-firestore.js');
+  const app = initializeApp(firebaseConfig), auth = A.getAuth(app), db = F.getFirestore(app);
+  let stop;
+  $('in').onclick = () => A.signInWithPopup(auth, new A.GoogleAuthProvider()).catch(e => say('Sign-in failed: ' + e.code));
+  $('out').onclick = () => A.signOut(auth);
+
+  A.onAuthStateChanged(auth, user => {
+    stop?.(); $('list').replaceChildren();
+    $('in').hidden = !!user; $('out').hidden = !user;
+    if (!user) return say('Sign in to see your messages.');
+    if (user.email !== ADMIN_EMAIL) return say('This account does not have access.');
+    stop = F.onSnapshot(F.query(F.collection(db, 'messages'), F.orderBy('at', 'desc')), snap => {
+      say(snap.size + (snap.size === 1 ? ' message' : ' messages'));
+      $('list').replaceChildren(...snap.docs.map(d => {
+        const m = d.data(), card = document.createElement('div');
+        card.className = 'panel'; card.style.marginTop = '16px';
+        for (const [tag, t] of [['h3', m.name], ['p', m.email], ['p', m.text], ['p', m.at?.toDate().toLocaleString() || '']]) {
+          const el = document.createElement(tag); el.textContent = t; card.append(el);
+        }
+        const b = document.createElement('button'); b.textContent = 'Delete';
+        b.onclick = () => F.deleteDoc(d.ref).catch(e => say('Not deleted: ' + e.code));
+        card.append(b); return card;
+      }));
+    }, e => say('Could not load messages: ' + e.code));
+  });
+}
+start().catch(() => say('Could not load the sign-in service. Refresh to try again.'));
+}
+</script>
+</body>
+</html>
